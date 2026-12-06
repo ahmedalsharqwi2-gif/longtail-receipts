@@ -1,7 +1,7 @@
 # Receipts — every number carries its receipt
 
 **Live demo:** https://longtail-receipts.alsharqwi4.workers.dev
-**Demo video:** [watch on the live site](https://longtail-receipts.alsharqwi4.workers.dev/demo-video.mp4) or [`assets/demo-video.mp4`](assets/demo-video.mp4) (74-second walkthrough recorded from real runs: live check, on-chain anchor, verification, tamper detection, scout)
+**Demo video:** [watch on YouTube (unlisted)](https://youtu.be/gaCAQuwq6FE) or [`assets/demo-video.mp4`](assets/demo-video.mp4) (about 70-second walkthrough recorded from real runs on Solana devnet: live check, on-chain anchor, verification, tamper detection, scout)
 **Track:** Long Tail AI Agents with CoinGecko Data (CoinGecko API x Solana)
 
 Receipts is a verification agent that checks Solana tokens and new pools — and proves its work.
