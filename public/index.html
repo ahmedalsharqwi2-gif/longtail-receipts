@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts - verifiable Solana token checks</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="logo">&#10003;</span>
+    <div>
+      <h1>Receipts</h1>
+      <p class="tagline">Every number carries its receipt. Anchored on Solana.</p>
+    </div>
+  </div>
+  <div id="health" class="health"></div>
+</header>
+
+<main>
+  <section class="panels">
+    <div class="panel">
+      <h2>Check a token</h2>
+      <p class="hint">Paste a Solana token address. The agent gathers live CoinGecko data, applies fixed rules, and anchors the receipt set on devnet.</p>
+      <div class="row">
+        <input id="tokenAddress" type="text" spellcheck="false" placeholder="e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">
+        <button id="analyzeBtn">Analyze</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Scout new pools</h2>
+      <p class="hint">Screens the newest Solana pools against fixed rules: liquidity, token authorities, holder concentration.</p>
+      <div class="row">
+        <label>Rules: liquidity &ge; $<input id="minLiq" type="number" value="5000" min="0" step="500">
+        top&nbsp;10 &le; <input id="maxTop" type="number" value="40" min="1" max="100" step="5">%</label>
+        <button id="scoutBtn">Run scout</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result"></section>
+
+  <section class="history">
+    <h2>Runs</h2>
+    <div id="runs"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Price and market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>. On-chain DEX data by <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">GeckoTerminal</a> (CoinGecko API). Anchors are Solana devnet transactions via the Memo program. Built for the Long Tail hackathon (CoinGecko API x Solana, AI Agents track). Not financial advice.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

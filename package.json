@@ -1,0 +1,21 @@
+{
+  "name": "longtail-receipts",
+  "version": "0.1.0",
+  "description": "Receipts: a Solana token-verification agent where every number carries a verifiable CoinGecko receipt, Merkle-anchored on Solana. Long Tail hackathon (AI Agents track).",
+  "type": "module",
+  "scripts": {
+    "start": "node src/serve-node.js",
+    "analyze": "node src/cli.js analyze",
+    "scout": "node src/cli.js scout",
+    "verify": "node src/cli.js verify",
+    "setup:devnet": "node scripts/setup-devnet.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@noble/ed25519": "3.2.0",
+    "bs58": "6.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

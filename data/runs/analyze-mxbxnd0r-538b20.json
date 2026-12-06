@@ -1,0 +1,205 @@
+{
+  "id": "analyze-mxbxnd0r-538b20",
+  "kind": "analyze",
+  "mode": "live-keyed",
+  "input": {
+    "network": "solana",
+    "token": "So11111111111111111111111111111111111111112"
+  },
+  "started_at": "2026-12-06T14:24:32.431Z",
+  "figures": [
+    {
+      "label": "GT score",
+      "value": "89.6",
+      "unit": "score",
+      "receipt_id": "r1",
+      "path": "data.attributes.gt_score"
+    },
+    {
+      "label": "Holders",
+      "value": 4359138,
+      "unit": "wallets",
+      "receipt_id": "r1",
+      "path": "data.attributes.holders.count"
+    },
+    {
+      "label": "Top 10 holders",
+      "value": "59.76",
+      "unit": "%",
+      "receipt_id": "r1",
+      "path": "data.attributes.holders.distribution_percentage.top_10"
+    },
+    {
+      "label": "Mint authority",
+      "value": "revoked",
+      "unit": null,
+      "receipt_id": "r1",
+      "path": "data.attributes.mint_authority"
+    },
+    {
+      "label": "Freeze authority",
+      "value": "revoked",
+      "unit": null,
+      "receipt_id": "r1",
+      "path": "data.attributes.freeze_authority"
+    },
+    {
+      "label": "Honeypot flag",
+      "value": "unknown",
+      "unit": null,
+      "receipt_id": "r1",
+      "path": "data.attributes.is_honeypot"
+    },
+    {
+      "label": "Price",
+      "value": 60.5646433687,
+      "unit": "USD",
+      "receipt_id": "r2",
+      "path": "data.attributes.price_usd"
+    },
+    {
+      "label": "FDV",
+      "value": "827799092",
+      "unit": "USD",
+      "receipt_id": "r2",
+      "path": "data.attributes.fdv_usd"
+    },
+    {
+      "label": "Market cap",
+      "value": "831220986",
+      "unit": "USD",
+      "receipt_id": "r2",
+      "path": "data.attributes.market_cap_usd"
+    },
+    {
+      "label": "Total liquidity (all pools)",
+      "value": "16052695697",
+      "unit": "USD",
+      "receipt_id": "r2",
+      "path": "data.attributes.total_reserve_in_usd"
+    },
+    {
+      "label": "Volume 24h",
+      "value": "2076090348",
+      "unit": "USD",
+      "receipt_id": "r2",
+      "path": "data.attributes.volume_usd.h24"
+    },
+    {
+      "label": "Pools tracked",
+      "value": 20,
+      "unit": "pools",
+      "receipt_id": "r3",
+      "path": "data.length"
+    },
+    {
+      "label": "Deepest pool liquidity",
+      "value": "1933133592",
+      "unit": "USD",
+      "receipt_id": "r3",
+      "path": "data[].attributes.reserve_in_usd (max)"
+    },
+    {
+      "label": "Deepest pool",
+      "value": "MONERO / SOL",
+      "unit": null,
+      "receipt_id": "r3",
+      "path": "data[].attributes.address"
+    },
+    {
+      "label": "Recent trades sampled",
+      "value": 300,
+      "unit": "trades",
+      "receipt_id": "r4",
+      "path": "data.length"
+    },
+    {
+      "label": "Buys in sample",
+      "value": 187,
+      "unit": "trades",
+      "receipt_id": "r4",
+      "path": "data[].attributes.kind"
+    },
+    {
+      "label": "Latest trade in sample",
+      "value": "2026-12-06T14:21:46Z",
+      "unit": "UTC",
+      "receipt_id": "r4",
+      "path": "data[].attributes.block_timestamp"
+    }
+  ],
+  "flags": [
+    {
+      "level": "warn",
+      "text": "Top 10 wallets hold 59.8% of supply.",
+      "receipt_id": "r1"
+    }
+  ],
+  "notes": [],
+  "token": {
+    "name": "Wrapped SOL",
+    "symbol": "SOL",
+    "address": "So11111111111111111111111111111111111111112",
+    "coingecko_coin_id": "wrapped-solana"
+  },
+  "top_pool": {
+    "address": "HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+    "name": "MONERO / SOL",
+    "reserve": 1933133592.4505,
+    "created_at": "2026-12-05T21:51:01Z"
+  },
+  "verdict": "CAUTION",
+  "verdict_reason": "1 warning(s): concentration, liquidity or score.",
+  "finished_at": "2026-12-06T14:24:33.746Z",
+  "receipts": [
+    {
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+      "params": {},
+      "mode": "keyed",
+      "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+      "fetched_at": "2026-12-06T14:24:32.431Z",
+      "http_status": 200,
+      "response_sha256": "7f7e452ebe70aeeb2305ecf97bd25f83ec89a34d3682540cc0350df78e2cec35",
+      "id": "r1"
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112",
+      "params": {},
+      "mode": "keyed",
+      "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112",
+      "fetched_at": "2026-12-06T14:24:32.689Z",
+      "http_status": 200,
+      "response_sha256": "5a4679cd6ad55e314ebaf805c1b60f186e426528f3dfb2d4b1110f2e9b7d95b9",
+      "id": "r2"
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/pools",
+      "params": {},
+      "mode": "keyed",
+      "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/pools",
+      "fetched_at": "2026-12-06T14:24:32.837Z",
+      "http_status": 200,
+      "response_sha256": "49c246411e8634fcbb8a451fd833030e143e69d4cfebf6792bbb07654be0b7ed",
+      "id": "r3"
+    },
+    {
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/trades",
+      "params": {},
+      "mode": "keyed",
+      "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/trades",
+      "fetched_at": "2026-12-06T14:24:33.093Z",
+      "http_status": 200,
+      "response_sha256": "17fee76c04e0000a61fc6221c0f25a23c94150001e3f80440b3a7445c9900841",
+      "id": "r4"
+    }
+  ],
+  "receipt_root": "46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217",
+  "anchor": {
+    "root": "46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217",
+    "memo": "{\"app\":\"receipts\",\"v\":1,\"run\":\"analyze-mxbxnd0r-538b20\",\"root\":\"46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217\",\"n\":4}",
+    "signature": "3RbFhtfYVqMQ94f1Zw4qFvJb7W3ESitJ1EV7KDDtjk7tuLL2rx2xUw256yWPRkBcnAZQaLMP9LjDgfc9imZ9aA3g",
+    "explorer": "https://explorer.solana.com/tx/3RbFhtfYVqMQ94f1Zw4qFvJb7W3ESitJ1EV7KDDtjk7tuLL2rx2xUw256yWPRkBcnAZQaLMP9LjDgfc9imZ9aA3g?cluster=devnet",
+    "cluster": "devnet",
+    "program": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+  }
+}
