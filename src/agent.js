@@ -3,7 +3,7 @@
 // model; every figure carries the receipt id of the exact API call it came
 // from, and the receipt carries the SHA-256 of that call's response body.
 import { cgGet, hasKey } from './coingecko.js';
-import { receiptsRoot } from './receipts.js';
+import { receiptsRoot, reportDigest } from './receipts.js';
 import { anchorMemo, readMemo, explorerTx, hasSigner } from './solana.js';
 import { saveRun, getRun } from './store.js';
 
@@ -42,14 +42,15 @@ function figure(label, value, unit, rid, path) {
 }
 
 async function anchorRun(run, collector) {
-  const root = await receiptsRoot(collector.receipts);
+  run.report_digest = await reportDigest(run);
+  const root = await receiptsRoot(collector.receipts, [run.report_digest]);
   run.receipts = collector.receipts;
   run.receipt_root = root;
   if (!hasSigner()) {
     run.anchor = { skipped: true, reason: 'SOLANA_SECRET_KEY not set - run `npm run setup:devnet` to enable anchoring' };
     return run;
   }
-  const memo = JSON.stringify({ app: 'receipts', v: 1, run: run.id, root, n: collector.receipts.length });
+  const memo = JSON.stringify({ app: 'receipts', v: 2, run: run.id, root, n: collector.receipts.length + 1 });
   try {
     const { signature, explorer } = await anchorMemo(memo);
     run.anchor = { root, memo, signature, explorer, cluster: 'devnet', program: 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr' };
@@ -81,7 +82,7 @@ export async function analyzeToken(address) {
   if (ia.holders?.distribution_percentage?.top_10 !== undefined) run.figures.push(figure('Top 10 holders', num(ia.holders.distribution_percentage.top_10)?.toFixed(2) ?? null, '%', ridInfo, 'data.attributes.holders.distribution_percentage.top_10'));
   if (ia.mint_authority !== undefined) run.figures.push(figure('Mint authority', authorityLive(ia.mint_authority) === null ? 'unknown' : (authorityLive(ia.mint_authority) ? 'LIVE' : 'revoked'), null, ridInfo, 'data.attributes.mint_authority'));
   if (ia.freeze_authority !== undefined) run.figures.push(figure('Freeze authority', authorityLive(ia.freeze_authority) === null ? 'unknown' : (authorityLive(ia.freeze_authority) ? 'LIVE' : 'revoked'), null, ridInfo, 'data.attributes.freeze_authority'));
-  if (ia.is_honeypot !== undefined && ia.is_honeypot !== null) run.figures.push(figure('Honeypot flag', String(ia.is_honeypot), null, ridInfo, 'data.attributes.is_honeypot'));
+  if (ia.is_honeypot === true || ia.is_honeypot === 'true') run.figures.push(figure('Honeypot flag', 'FLAGGED', null, ridInfo, 'data.attributes.is_honeypot'));
 
   const mintLive = authorityLive(ia.mint_authority);
   const freezeLive = authorityLive(ia.freeze_authority);
@@ -111,14 +112,24 @@ export async function analyzeToken(address) {
   const ridPools = pools.rid;
   run.figures.push(figure('Pools tracked', plist.length, 'pools', ridPools, 'data.length'));
   let topPool = null;
-  for (const p of plist) {
+  // Only pools whose base token IS the analyzed token: their USD reserve and
+  // OHLCV candle are priced in the token, which is what the historical
+  // re-check compares against. Pools where the token is the quote side price
+  // in the other asset and would break that check.
+  const ownPools = plist.filter(p => (p.relationships?.base_token?.data?.id || '').replace(/^solana_/, '') === address);
+  const poolSet = ownPools.length ? ownPools : plist;
+  if (!ownPools.length && plist.length) run.notes.push('no pool lists this token as base; deepest pool taken across all pools');
+  for (const p of poolSet) {
     const r = num(p.attributes?.reserve_in_usd);
     if (r !== null && (!topPool || r > topPool.reserve)) topPool = { address: p.attributes?.address, name: p.attributes?.name, reserve: r, created_at: p.attributes?.pool_created_at };
   }
   if (topPool) {
     run.top_pool = topPool;
+    const poolObj = poolSet.find(p => p.attributes?.address === topPool.address);
+    const poolPrice = num(poolObj?.attributes?.base_token_price_usd);
     run.figures.push(figure('Deepest pool liquidity', topPool.reserve.toFixed(0), 'USD', ridPools, 'data[].attributes.reserve_in_usd (max)'));
     run.figures.push(figure('Deepest pool', topPool.name || topPool.address, null, ridPools, 'data[].attributes.address'));
+    if (poolPrice !== null) run.figures.push(figure('Deepest pool price', poolPrice, 'USD', ridPools, 'data[].attributes.base_token_price_usd'));
   }
 
   // 4. Recent trading activity (Analyst-only endpoint).
@@ -138,7 +149,7 @@ export async function analyzeToken(address) {
   // Verdict from rules only.
   const reds = run.flags.filter(f => f.level === 'red').length;
   const warns = run.flags.filter(f => f.level === 'warn').length;
-  run.verdict = reds > 0 ? 'RED' : (warns > 0 ? 'CAUTION' : 'CLEAR');
+  run.verdict = reds > 0 ? 'FAIL' : (warns > 0 ? 'CAUTION' : 'PASS');
   run.verdict_reason = reds > 0
     ? `${reds} red flag(s): authorities or honeypot risk.`
     : warns > 0
@@ -242,13 +253,28 @@ export async function scoutNewPools({ limit = 5, minLiquidityUsd = 5000, maxTop1
 export async function verifyRun(id) {
   const run = await getRun(id);
   if (!run) throw new Error(`run ${id} not found`);
+  return verifyRunData(run);
+}
+
+export async function verifyRunData(run) {
+  const id = run.id;
   const out = { run_id: id, checks: [] };
 
-  const recomputed = await receiptsRoot(run.receipts || []);
+  // Version is fixed at anchor time, never inferred: v2 runs carry a stored
+  // report_digest and their root covers receipts + digest; v1 runs (older
+  // anchors, replay fixtures) cover receipts only. Inferring from a match
+  // would let a tampered v2 report pass as v1.
+  const isV2 = Boolean(run.report_digest);
+  const digest = run.report_digest || null;
+  const recomputed = isV2
+    ? await receiptsRoot(run.receipts || [], [await reportDigest(run)])
+    : await receiptsRoot(run.receipts || []);
   out.checks.push({
-    name: 'receipt-set integrity (Merkle root recomputed)',
+    name: 'receipt-set + report integrity (Merkle root recomputed)',
     ok: recomputed === run.receipt_root,
-    detail: `stored root ${run.receipt_root?.slice(0, 16)}... recomputed ${recomputed?.slice(0, 16)}...`,
+    detail: isV2
+      ? `root covers receipts and report digest ${digest.slice(0, 16)}...: stored ${run.receipt_root?.slice(0, 16)}... recomputed ${recomputed?.slice(0, 16)}...`
+      : `stored root ${run.receipt_root?.slice(0, 16)}... recomputed ${recomputed?.slice(0, 16)}... (v1 anchor: receipts only)`,
   });
 
   if (run.anchor && run.anchor.signature) {
@@ -270,7 +296,7 @@ export async function verifyRun(id) {
   }
 
   if (run.kind === 'analyze' && run.top_pool?.address) {
-    const priceFig = run.figures.find(f => f.label === 'Price');
+    const priceFig = run.figures.find(f => f.label === 'Deepest pool price') || run.figures.find(f => f.label === 'Price');
     const priceReceipt = (run.receipts || []).find(r => r.id === priceFig?.receipt_id);
     if (priceFig && priceReceipt) {
       try {
@@ -281,11 +307,16 @@ export async function verifyRun(id) {
         if (candle) {
           const [, open, high, low, close] = candle;
           const p = num(priceFig.value);
-          const inside = p !== null && p >= low && p <= high;
+          // 2% band: the stored price (pool spot or aggregated token price) and
+          // the pool candle come from different aggregation paths, so exact
+          // bounds would false-fail honest runs. A tampered figure (the demo
+          // changes it 10x) lands far outside the band.
+          const band = 0.02;
+          const inside = p !== null && p >= low * (1 - band) && p <= high * (1 + band);
           out.checks.push({
             name: 'historical re-check (hourly OHLCV of deepest pool)',
             ok: inside,
-            detail: `stored price ${p} vs candle [low ${low}, high ${high}] for hour starting ${new Date(candle[0] * 1000).toISOString()}`,
+            detail: `stored ${priceFig.label.toLowerCase()} ${p} vs candle [low ${low}, high ${high}] (+/-2% band) for hour starting ${new Date(candle[0] * 1000).toISOString()}`,
           });
         } else {
           out.checks.push({ name: 'historical re-check (hourly OHLCV)', ok: null, detail: 'no hourly candle covers the fetch time (run older than the returned window)' });

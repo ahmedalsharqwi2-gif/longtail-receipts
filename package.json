@@ -8,7 +8,8 @@
     "analyze": "node src/cli.js analyze",
     "scout": "node src/cli.js scout",
     "verify": "node src/cli.js verify",
-    "setup:devnet": "node scripts/setup-devnet.js"
+    "setup:devnet": "node scripts/setup-devnet.js",
+    "test": "node --test"
   },
   "license": "MIT",
   "dependencies": {

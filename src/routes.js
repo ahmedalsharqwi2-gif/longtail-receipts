@@ -2,9 +2,22 @@
 // hosted Cloudflare Worker.
 import { analyzeToken, scoutNewPools, verifyRun } from './agent.js';
 import { listRuns, getRun, persistent } from './store.js';
+import { verifyRunData } from './agent.js';
 import { hasKey } from './coingecko.js';
 import { hasSigner } from './solana.js';
 import replayRuns from '../fixtures/replay-runs.json' with { type: 'json' };
+
+// Best-effort per-IP cooldown so the hosted demo cannot be hammered into the
+// CoinGecko rate limit. Per-isolate, 10s between analyze calls, 5s for scout.
+const lastCall = new Map();
+function cooldown(request, kind, ms) {
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const key = `${kind}:${ip}`;
+  const now = Date.now();
+  if (lastCall.has(key) && now - lastCall.get(key) < ms) return true;
+  lastCall.set(key, now);
+  return false;
+}
 
 const json = (obj, status = 200) => new Response(JSON.stringify(obj, null, 2), {
   status, headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -31,6 +44,7 @@ export async function handleApi(request) {
   }
 
   if (path === '/api/analyze' && request.method === 'POST') {
+    if (cooldown(request, 'analyze', 10000)) return json({ error: 'one analysis every 10 seconds per visitor - try again shortly' }, 429);
     const body = await readBody(request);
     const address = String(body.address || '').trim();
     if (!ADDRESS_RE.test(address)) return json({ error: 'invalid Solana token address (base58, 32-44 chars)' }, 400);
@@ -40,6 +54,7 @@ export async function handleApi(request) {
   }
 
   if (path === '/api/scout' && request.method === 'POST') {
+    if (cooldown(request, 'scout', 5000)) return json({ error: 'one scout run every 5 seconds per visitor - try again shortly' }, 429);
     const body = await readBody(request);
     const limit = Math.min(Math.max(parseInt(body.limit ?? 5, 10) || 5, 1), 10);
     const opts = { limit };
@@ -57,14 +72,16 @@ export async function handleApi(request) {
 
   const runMatch = path.match(/^\/api\/runs\/([\w-]+)$/);
   if (runMatch && request.method === 'GET') {
-    const run = await getRun(runMatch[1]);
+    const run = await getRun(runMatch[1]) || replayRuns.find(x => x.id === runMatch[1]);
     return run ? json(run) : json({ error: 'not found' }, 404);
   }
 
   const verifyMatch = path.match(/^\/api\/verify\/([\w-]+)$/);
   if (verifyMatch && (request.method === 'POST' || request.method === 'GET')) {
     try {
-      return json(await verifyRun(verifyMatch[1]));
+      const run = await getRun(verifyMatch[1]) || replayRuns.find(x => x.id === verifyMatch[1]);
+      if (!run) return json({ error: `run ${verifyMatch[1]} not found` }, 404);
+      return json(await verifyRunData(run));
     } catch (e) { return json({ error: e.message }, e.message.includes('not found') ? 404 : 502); }
   }
 
