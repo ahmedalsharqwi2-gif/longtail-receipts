@@ -92,9 +92,12 @@ function renderChecks(id, out) {
 async function refreshHealth() {
   try {
     const h = await api('/api/health');
+    const chip = (cls, t) => `<span class="chip ${cls}">${t}</span>`;
     $('#health').innerHTML =
-      `CoinGecko key: <b>${h.coingecko_key_configured ? 'configured' : 'missing'}</b> &middot; Solana signer: <b>${h.solana_signer_configured ? 'configured' : 'missing'}</b>` +
-      (h.replay_fixtures ? ` &middot; replay fixtures: <b>${h.replay_fixtures}</b>` : '');
+      chip(h.coingecko_key_configured ? 'on' : 'off', 'CoinGecko API: ' + (h.coingecko_key_configured ? 'live key' : 'no key')) +
+      chip(h.solana_signer_configured ? 'on' : 'off', 'Solana signer: ' + (h.solana_signer_configured ? 'ready' : 'missing')) +
+      chip('net', 'Network: Solana devnet') +
+      (h.replay_fixtures ? chip('', 'replay fixtures: ' + h.replay_fixtures) : '');
   } catch { $('#health').textContent = 'server unreachable'; }
 }
 
@@ -172,6 +175,7 @@ openFromHash();
     if (sample && link) {
       link.href = '#run/' + sample.id;
       link.addEventListener('click', (e) => { e.preventDefault(); location.hash = 'run/' + sample.id; openRun(sample.id); });
+      if (!location.hash && !document.getElementById('result').innerHTML.trim()) { try { const run = await api('/api/runs/' + sample.id); $('#result').innerHTML = (run.kind === 'analyze' ? renderAnalyze(run) : renderScout(run)); } catch {} }
     } else if (link) { link.style.display = 'none'; }
   } catch { const link = document.getElementById('sampleRunLink'); if (link) link.style.display = 'none'; }
 })();

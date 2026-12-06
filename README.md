@@ -59,7 +59,7 @@ mostly the GeckoTerminal onchain endpoints:
 
 Each response is hashed (SHA-256) into a receipt. The Merkle root covers both the receipts
 and a digest of the report itself (every figure, flag and verdict), so editing a conclusion
-- not just a payload - breaks verification. Raw API payloads are never stored or
+- not just a payload - breaks verification. (Runs created before this change, labelled v1, anchor the receipts only; every current run is v2 and covers the report digest too.) Raw API payloads are never stored or
 committed — only derived figures and receipt metadata (CoinGecko API terms, section 6).
 
 Deepest-pool selection only considers pools whose base token is the analyzed token, which

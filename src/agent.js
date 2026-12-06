@@ -151,9 +151,9 @@ export async function analyzeToken(address) {
   const warns = run.flags.filter(f => f.level === 'warn').length;
   run.verdict = reds > 0 ? 'FAIL' : (warns > 0 ? 'CAUTION' : 'PASS');
   run.verdict_reason = reds > 0
-    ? `${reds} red flag(s): authorities or honeypot risk.`
+    ? `${reds} red flag(s): ${run.flags.filter(f => f.level === 'red').map(f => f.text.replace(/\.$/, '')).join('; ')}.`
     : warns > 0
-      ? `${warns} warning(s): concentration, liquidity or score.`
+      ? `${warns} warning(s): ${run.flags.filter(f => f.level === 'warn').map(f => f.text.replace(/\.$/, '')).join('; ')}.`
       : 'No rule fired: authorities revoked, concentration and liquidity within thresholds.';
   run.finished_at = new Date().toISOString();
 

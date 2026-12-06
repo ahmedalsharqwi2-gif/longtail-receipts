@@ -61,3 +61,13 @@ td.num { font-family: ui-monospace, monospace; }
 footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 18px 28px; color: var(--dim); font-size: 12px; }
 footer a { color: var(--accent); }
 .error { background: rgba(229,83,75,.1); border: 1px solid var(--red); border-radius: 10px; padding: 14px; margin-top: 16px; font-size: 13px; }
+
+a { color: #8cc2ff; text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: #b9dbff; }
+.hint a { color: #8cc2ff; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--text); }
+.chip.on { border-color: var(--green); color: var(--green); }
+.chip.off { border-color: var(--red); color: var(--red); }
+.chip.net { border-color: var(--amber); color: var(--amber); }
+td, th { font-size: 14px; }
