@@ -1,0 +1,8 @@
+/
+  cache-control: no-store
+/index.html
+  cache-control: no-store
+/app.js
+  cache-control: no-store
+/style.css
+  cache-control: no-store

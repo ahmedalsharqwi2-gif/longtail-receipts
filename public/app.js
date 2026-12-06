@@ -60,10 +60,15 @@ function renderAnalyze(run) {
 
 function renderScout(run) {
   const s = run.summary;
+  // Older stored runs predate the rules field; fall back to the shipped defaults
+  // so the thresholds line always shows numbers.
+  const rules = (run.input && run.input.rules) || {};
+  const minL = rules.min_liquidity_usd ?? 5000;
+  const maxT = rules.max_top10_pct ?? 40;
   return `<div class="card">
     <h3>New-pool scout <span class="badge CAUTION">${s.pools_scanned} scanned</span>
       <span class="badge PASS">${s.pass} pass</span> <span class="badge CAUTION">${s.caution} caution</span> <span class="badge FAIL">${s.fail} fail</span></h3>
-    <div class="sub">run ${esc(run.id)} &middot; ${esc(run.started_at)} &middot; rules: liquidity &ge; $${run.input.rules.min_liquidity_usd}, top 10 &le; ${run.input.rules.max_top10_pct}%, authorities revoked</div>
+    <div class="sub">run ${esc(run.id)} &middot; ${esc(run.started_at)} &middot; rules: liquidity &ge; $${minL}, top 10 &le; ${maxT}%, authorities revoked</div>
     ${run.verdicts.map(v => `<div class="poolcard">
       <h4>${esc(v.pool.name || v.pool.address)} <span class="badge ${esc(v.verdict)}">${esc(v.verdict)}</span></h4>
       <div class="sub">${esc(v.pool.address)} &middot; created ${esc(v.pool.created_at || 'n/a')}</div>
