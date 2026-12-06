@@ -1,1 +1,763 @@
-[]
+[
+  {
+    "id": "analyze-mxbxlar8-00d1cd",
+    "kind": "analyze",
+    "mode": "live-keyed",
+    "input": {
+      "network": "solana",
+      "token": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    },
+    "started_at": "2026-12-06T14:22:56.184Z",
+    "figures": [
+      {
+        "label": "GT score",
+        "value": "75.6",
+        "unit": "score",
+        "receipt_id": "r1",
+        "path": "data.attributes.gt_score"
+      },
+      {
+        "label": "Holders",
+        "value": 1015168,
+        "unit": "wallets",
+        "receipt_id": "r1",
+        "path": "data.attributes.holders.count"
+      },
+      {
+        "label": "Top 10 holders",
+        "value": "40.78",
+        "unit": "%",
+        "receipt_id": "r1",
+        "path": "data.attributes.holders.distribution_percentage.top_10"
+      },
+      {
+        "label": "Mint authority",
+        "value": "revoked",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.mint_authority"
+      },
+      {
+        "label": "Freeze authority",
+        "value": "revoked",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.freeze_authority"
+      },
+      {
+        "label": "Honeypot flag",
+        "value": "unknown",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.is_honeypot"
+      },
+      {
+        "label": "Price",
+        "value": 1.867047292e-06,
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.price_usd"
+      },
+      {
+        "label": "FDV",
+        "value": "164289450",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.fdv_usd"
+      },
+      {
+        "label": "Market cap",
+        "value": "164289450",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.market_cap_usd"
+      },
+      {
+        "label": "Total liquidity (all pools)",
+        "value": "1314568",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.total_reserve_in_usd"
+      },
+      {
+        "label": "Volume 24h",
+        "value": "638600",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.volume_usd.h24"
+      },
+      {
+        "label": "Pools tracked",
+        "value": 20,
+        "unit": "pools",
+        "receipt_id": "r3",
+        "path": "data.length"
+      },
+      {
+        "label": "Deepest pool liquidity",
+        "value": "184004",
+        "unit": "USD",
+        "receipt_id": "r3",
+        "path": "data[].attributes.reserve_in_usd (max)"
+      },
+      {
+        "label": "Deepest pool",
+        "value": "Bonk / SOL",
+        "unit": null,
+        "receipt_id": "r3",
+        "path": "data[].attributes.address"
+      },
+      {
+        "label": "Recent trades sampled",
+        "value": 300,
+        "unit": "trades",
+        "receipt_id": "r4",
+        "path": "data.length"
+      },
+      {
+        "label": "Buys in sample",
+        "value": 127,
+        "unit": "trades",
+        "receipt_id": "r4",
+        "path": "data[].attributes.kind"
+      },
+      {
+        "label": "Latest trade in sample",
+        "value": "2026-12-06T14:21:41Z",
+        "unit": "UTC",
+        "receipt_id": "r4",
+        "path": "data[].attributes.block_timestamp"
+      }
+    ],
+    "flags": [
+      {
+        "level": "warn",
+        "text": "Top 10 wallets hold 40.8% of supply.",
+        "receipt_id": "r1"
+      }
+    ],
+    "notes": [],
+    "token": {
+      "name": "Bonk",
+      "symbol": "Bonk",
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "coingecko_coin_id": "bonk"
+    },
+    "top_pool": {
+      "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+      "name": "Bonk / SOL",
+      "reserve": 184004.4817,
+      "created_at": "2026-05-01T00:00:04Z"
+    },
+    "verdict": "CAUTION",
+    "verdict_reason": "1 warning(s): concentration, liquidity or score.",
+    "finished_at": "2026-12-06T14:22:58.177Z",
+    "receipts": [
+      {
+        "endpoint": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/info",
+        "fetched_at": "2026-12-06T14:22:56.186Z",
+        "http_status": 200,
+        "response_sha256": "4df442aedec6dc74d3de4d99543eddf0b4f52a2896d05c603138a7bd99584abf",
+        "id": "r1"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "fetched_at": "2026-12-06T14:22:56.460Z",
+        "http_status": 200,
+        "response_sha256": "fb61bd9be2352949bbb70b2e7aef8aa8a5def7807060b85a8bcdf03505848ba4",
+        "id": "r2"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/pools",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/pools",
+        "fetched_at": "2026-12-06T14:22:56.735Z",
+        "http_status": 200,
+        "response_sha256": "952ee360d1595ef73e6170a279826107f91729cd7800d414c317ef045f092602",
+        "id": "r3"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/trades",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/trades",
+        "fetched_at": "2026-12-06T14:22:57.081Z",
+        "http_status": 200,
+        "response_sha256": "f35d6c725d4775d806d5e8765e482a7c792103346ac237bbd41796a7a8cf9e59",
+        "id": "r4"
+      }
+    ],
+    "receipt_root": "d9a87286c7b9d607e3eae541096e32dd0c32dc562daaced0fa77b58d53d49172",
+    "anchor": {
+      "root": "d9a87286c7b9d607e3eae541096e32dd0c32dc562daaced0fa77b58d53d49172",
+      "memo": "{\"app\":\"receipts\",\"v\":1,\"run\":\"analyze-mxbxlar8-00d1cd\",\"root\":\"d9a87286c7b9d607e3eae541096e32dd0c32dc562daaced0fa77b58d53d49172\",\"n\":4}",
+      "signature": "3vbgsZp2DHaD9yRkXDoS5ChntrP3EChSQ9bzt6jxbBBiQ4QexQChwSKFKe99u9PiNarspsuG1LKmamXZ9qtXCaNg",
+      "explorer": "https://explorer.solana.com/tx/3vbgsZp2DHaD9yRkXDoS5ChntrP3EChSQ9bzt6jxbBBiQ4QexQChwSKFKe99u9PiNarspsuG1LKmamXZ9qtXCaNg?cluster=devnet",
+      "cluster": "devnet",
+      "program": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    },
+    "replay_note": "Recorded live run from 2026-12-06. Derived figures only - raw CoinGecko API payloads are never stored or redistributed (CoinGecko API terms, section 6). The on-chain anchor referenced here is a real Solana devnet transaction."
+  },
+  {
+    "id": "analyze-mxbxnd0r-538b20",
+    "kind": "analyze",
+    "mode": "live-keyed",
+    "input": {
+      "network": "solana",
+      "token": "So11111111111111111111111111111111111111112"
+    },
+    "started_at": "2026-12-06T14:24:32.431Z",
+    "figures": [
+      {
+        "label": "GT score",
+        "value": "89.6",
+        "unit": "score",
+        "receipt_id": "r1",
+        "path": "data.attributes.gt_score"
+      },
+      {
+        "label": "Holders",
+        "value": 4359138,
+        "unit": "wallets",
+        "receipt_id": "r1",
+        "path": "data.attributes.holders.count"
+      },
+      {
+        "label": "Top 10 holders",
+        "value": "59.76",
+        "unit": "%",
+        "receipt_id": "r1",
+        "path": "data.attributes.holders.distribution_percentage.top_10"
+      },
+      {
+        "label": "Mint authority",
+        "value": "revoked",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.mint_authority"
+      },
+      {
+        "label": "Freeze authority",
+        "value": "revoked",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.freeze_authority"
+      },
+      {
+        "label": "Honeypot flag",
+        "value": "unknown",
+        "unit": null,
+        "receipt_id": "r1",
+        "path": "data.attributes.is_honeypot"
+      },
+      {
+        "label": "Price",
+        "value": 60.5646433687,
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.price_usd"
+      },
+      {
+        "label": "FDV",
+        "value": "827799092",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.fdv_usd"
+      },
+      {
+        "label": "Market cap",
+        "value": "831220986",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.market_cap_usd"
+      },
+      {
+        "label": "Total liquidity (all pools)",
+        "value": "16052695697",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.total_reserve_in_usd"
+      },
+      {
+        "label": "Volume 24h",
+        "value": "2076090348",
+        "unit": "USD",
+        "receipt_id": "r2",
+        "path": "data.attributes.volume_usd.h24"
+      },
+      {
+        "label": "Pools tracked",
+        "value": 20,
+        "unit": "pools",
+        "receipt_id": "r3",
+        "path": "data.length"
+      },
+      {
+        "label": "Deepest pool liquidity",
+        "value": "1933133592",
+        "unit": "USD",
+        "receipt_id": "r3",
+        "path": "data[].attributes.reserve_in_usd (max)"
+      },
+      {
+        "label": "Deepest pool",
+        "value": "MONERO / SOL",
+        "unit": null,
+        "receipt_id": "r3",
+        "path": "data[].attributes.address"
+      },
+      {
+        "label": "Recent trades sampled",
+        "value": 300,
+        "unit": "trades",
+        "receipt_id": "r4",
+        "path": "data.length"
+      },
+      {
+        "label": "Buys in sample",
+        "value": 187,
+        "unit": "trades",
+        "receipt_id": "r4",
+        "path": "data[].attributes.kind"
+      },
+      {
+        "label": "Latest trade in sample",
+        "value": "2026-12-06T14:21:46Z",
+        "unit": "UTC",
+        "receipt_id": "r4",
+        "path": "data[].attributes.block_timestamp"
+      }
+    ],
+    "flags": [
+      {
+        "level": "warn",
+        "text": "Top 10 wallets hold 59.8% of supply.",
+        "receipt_id": "r1"
+      }
+    ],
+    "notes": [],
+    "token": {
+      "name": "Wrapped SOL",
+      "symbol": "SOL",
+      "address": "So11111111111111111111111111111111111111112",
+      "coingecko_coin_id": "wrapped-solana"
+    },
+    "top_pool": {
+      "address": "HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+      "name": "MONERO / SOL",
+      "reserve": 1933133592.4505,
+      "created_at": "2026-12-05T21:51:01Z"
+    },
+    "verdict": "CAUTION",
+    "verdict_reason": "1 warning(s): concentration, liquidity or score.",
+    "finished_at": "2026-12-06T14:24:33.746Z",
+    "receipts": [
+      {
+        "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+        "fetched_at": "2026-12-06T14:24:32.431Z",
+        "http_status": 200,
+        "response_sha256": "7f7e452ebe70aeeb2305ecf97bd25f83ec89a34d3682540cc0350df78e2cec35",
+        "id": "r1"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112",
+        "fetched_at": "2026-12-06T14:24:32.689Z",
+        "http_status": 200,
+        "response_sha256": "5a4679cd6ad55e314ebaf805c1b60f186e426528f3dfb2d4b1110f2e9b7d95b9",
+        "id": "r2"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/pools",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/pools",
+        "fetched_at": "2026-12-06T14:24:32.837Z",
+        "http_status": 200,
+        "response_sha256": "49c246411e8634fcbb8a451fd833030e143e69d4cfebf6792bbb07654be0b7ed",
+        "id": "r3"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/trades",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/trades",
+        "fetched_at": "2026-12-06T14:24:33.093Z",
+        "http_status": 200,
+        "response_sha256": "17fee76c04e0000a61fc6221c0f25a23c94150001e3f80440b3a7445c9900841",
+        "id": "r4"
+      }
+    ],
+    "receipt_root": "46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217",
+    "anchor": {
+      "root": "46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217",
+      "memo": "{\"app\":\"receipts\",\"v\":1,\"run\":\"analyze-mxbxnd0r-538b20\",\"root\":\"46878795641f07694f08b4b97dd96a740a1699ca46554922773d4c42d9ac4217\",\"n\":4}",
+      "signature": "3RbFhtfYVqMQ94f1Zw4qFvJb7W3ESitJ1EV7KDDtjk7tuLL2rx2xUw256yWPRkBcnAZQaLMP9LjDgfc9imZ9aA3g",
+      "explorer": "https://explorer.solana.com/tx/3RbFhtfYVqMQ94f1Zw4qFvJb7W3ESitJ1EV7KDDtjk7tuLL2rx2xUw256yWPRkBcnAZQaLMP9LjDgfc9imZ9aA3g?cluster=devnet",
+      "cluster": "devnet",
+      "program": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    },
+    "replay_note": "Recorded live run from 2026-12-06. Derived figures only - raw CoinGecko API payloads are never stored or redistributed (CoinGecko API terms, section 6). The on-chain anchor referenced here is a real Solana devnet transaction."
+  },
+  {
+    "id": "scout-mxbxlioc-80fa20",
+    "kind": "scout",
+    "mode": "live-keyed",
+    "input": {
+      "network": "solana",
+      "limit": 4,
+      "rules": {
+        "min_liquidity_usd": 5000,
+        "max_top10_pct": 40,
+        "authorities_revoked": true
+      }
+    },
+    "started_at": "2026-12-06T14:23:06.448Z",
+    "verdicts": [
+      {
+        "pool": {
+          "address": "FTNK3MGjRSGxY48vcji2uzRCr1z7DQfUEdpmx3wE4jLj",
+          "name": "trench / SOL",
+          "created_at": "2026-12-06T14:21:46Z"
+        },
+        "base_token_address": "7uj1nmLZVWsZQ1LHZs6novmjmuQdQpxk9FPXp4XCpump",
+        "figures": [
+          {
+            "label": "Pool liquidity",
+            "value": "1385",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.reserve_in_usd"
+          },
+          {
+            "label": "Pool age (created)",
+            "value": "2026-12-06T14:21:46Z",
+            "unit": "UTC",
+            "receipt_id": "r1",
+            "path": "data[].attributes.pool_created_at"
+          },
+          {
+            "label": "Volume 24h",
+            "value": "41",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.volume_usd.h24"
+          },
+          {
+            "label": "Mint authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r2",
+            "path": "data.attributes.mint_authority"
+          },
+          {
+            "label": "Freeze authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r2",
+            "path": "data.attributes.freeze_authority"
+          },
+          {
+            "label": "GT score",
+            "value": "19.7",
+            "unit": "score",
+            "receipt_id": "r2",
+            "path": "data.attributes.gt_score"
+          }
+        ],
+        "flags": [
+          {
+            "level": "red",
+            "text": "Liquidity $1385 below $5000 rule.",
+            "receipt_id": "r1"
+          }
+        ],
+        "verdict": "FAIL",
+        "token": {
+          "name": "trench life",
+          "symbol": "trench",
+          "gt_score": 19.74025974025974
+        }
+      },
+      {
+        "pool": {
+          "address": "CaAnAvEB1AyML9fqEX53dexYsfotsSN4ZEKN7AdVN4Jg",
+          "name": "EPICFACE / SOL",
+          "created_at": "2026-12-06T14:21:46Z"
+        },
+        "base_token_address": "BFpQV8XCj2UaRvghHe8eDo3i77DkGwQwLgfzjdfipump",
+        "figures": [
+          {
+            "label": "Pool liquidity",
+            "value": "1500",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.reserve_in_usd"
+          },
+          {
+            "label": "Pool age (created)",
+            "value": "2026-12-06T14:21:46Z",
+            "unit": "UTC",
+            "receipt_id": "r1",
+            "path": "data[].attributes.pool_created_at"
+          },
+          {
+            "label": "Volume 24h",
+            "value": "115",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.volume_usd.h24"
+          },
+          {
+            "label": "Mint authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r3",
+            "path": "data.attributes.mint_authority"
+          },
+          {
+            "label": "Freeze authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r3",
+            "path": "data.attributes.freeze_authority"
+          },
+          {
+            "label": "GT score",
+            "value": "40.3",
+            "unit": "score",
+            "receipt_id": "r3",
+            "path": "data.attributes.gt_score"
+          }
+        ],
+        "flags": [
+          {
+            "level": "red",
+            "text": "Liquidity $1500 below $5000 rule.",
+            "receipt_id": "r1"
+          }
+        ],
+        "verdict": "FAIL",
+        "token": {
+          "name": "Epic Face",
+          "symbol": "EPICFACE",
+          "gt_score": 40.25974025974026
+        }
+      },
+      {
+        "pool": {
+          "address": "DoQcnpEsQEGgb1gdiuTGbH2CSAwXc4tppipvZwWNUMgT",
+          "name": "SATINU / SOL",
+          "created_at": "2026-12-06T14:21:45Z"
+        },
+        "base_token_address": "BE5XdbXMaQyQU4Pumj5Vp9kQbvEDFnPM4Qnnvtd3pump",
+        "figures": [
+          {
+            "label": "Pool liquidity",
+            "value": "1365",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.reserve_in_usd"
+          },
+          {
+            "label": "Pool age (created)",
+            "value": "2026-12-06T14:21:45Z",
+            "unit": "UTC",
+            "receipt_id": "r1",
+            "path": "data[].attributes.pool_created_at"
+          },
+          {
+            "label": "Volume 24h",
+            "value": "10",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.volume_usd.h24"
+          },
+          {
+            "label": "Mint authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r4",
+            "path": "data.attributes.mint_authority"
+          },
+          {
+            "label": "Freeze authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r4",
+            "path": "data.attributes.freeze_authority"
+          },
+          {
+            "label": "GT score",
+            "value": "19.7",
+            "unit": "score",
+            "receipt_id": "r4",
+            "path": "data.attributes.gt_score"
+          }
+        ],
+        "flags": [
+          {
+            "level": "red",
+            "text": "Liquidity $1365 below $5000 rule.",
+            "receipt_id": "r1"
+          }
+        ],
+        "verdict": "FAIL",
+        "token": {
+          "name": "SATINU",
+          "symbol": "SATINU",
+          "gt_score": 19.74025974025974
+        }
+      },
+      {
+        "pool": {
+          "address": "DryTcLNjtd1mS65bHNmuynGWubYWbP7vMPHygjD4avuE",
+          "name": "$GOAT / SOL",
+          "created_at": "2026-12-06T14:21:43Z"
+        },
+        "base_token_address": "G153jifsdfgWhYeZkEaeSssLQKUE3TqaboaWLxwNpump",
+        "figures": [
+          {
+            "label": "Pool liquidity",
+            "value": "1361",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.reserve_in_usd"
+          },
+          {
+            "label": "Pool age (created)",
+            "value": "2026-12-06T14:21:43Z",
+            "unit": "UTC",
+            "receipt_id": "r1",
+            "path": "data[].attributes.pool_created_at"
+          },
+          {
+            "label": "Volume 24h",
+            "value": "15",
+            "unit": "USD",
+            "receipt_id": "r1",
+            "path": "data[].attributes.volume_usd.h24"
+          },
+          {
+            "label": "Mint authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r5",
+            "path": "data.attributes.mint_authority"
+          },
+          {
+            "label": "Freeze authority",
+            "value": "revoked",
+            "unit": null,
+            "receipt_id": "r5",
+            "path": "data.attributes.freeze_authority"
+          },
+          {
+            "label": "GT score",
+            "value": "19.7",
+            "unit": "score",
+            "receipt_id": "r5",
+            "path": "data.attributes.gt_score"
+          }
+        ],
+        "flags": [
+          {
+            "level": "red",
+            "text": "Liquidity $1361 below $5000 rule.",
+            "receipt_id": "r1"
+          }
+        ],
+        "verdict": "FAIL",
+        "token": {
+          "name": "goat coin",
+          "symbol": "$GOAT",
+          "gt_score": 19.74025974025974
+        }
+      }
+    ],
+    "summary": {
+      "pools_scanned": 4,
+      "pass": 0,
+      "caution": 0,
+      "fail": 4
+    },
+    "finished_at": "2026-12-06T14:23:07.672Z",
+    "receipts": [
+      {
+        "endpoint": "/onchain/networks/solana/new_pools",
+        "params": {
+          "page": 1,
+          "include": "base_token,dex"
+        },
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/new_pools?page=1&include=base_token%2Cdex",
+        "fetched_at": "2026-12-06T14:23:06.449Z",
+        "http_status": 200,
+        "response_sha256": "d691ed45ff6e9c00c6260467f64c8b80d2dd9f2a758a22eb48025055dd5e1286",
+        "id": "r1"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/7uj1nmLZVWsZQ1LHZs6novmjmuQdQpxk9FPXp4XCpump/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/7uj1nmLZVWsZQ1LHZs6novmjmuQdQpxk9FPXp4XCpump/info",
+        "fetched_at": "2026-12-06T14:23:06.927Z",
+        "http_status": 200,
+        "response_sha256": "2ec07ef58d46bee52ae2cbfb47d6781ec85f120ad33d7542dee3a1cc6b3e2faa",
+        "id": "r2"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/BFpQV8XCj2UaRvghHe8eDo3i77DkGwQwLgfzjdfipump/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/BFpQV8XCj2UaRvghHe8eDo3i77DkGwQwLgfzjdfipump/info",
+        "fetched_at": "2026-12-06T14:23:07.109Z",
+        "http_status": 200,
+        "response_sha256": "df76bb92fe5433c824f74236a7eb52544da190d41127d37b1c22a1aa5a46b460",
+        "id": "r3"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/BE5XdbXMaQyQU4Pumj5Vp9kQbvEDFnPM4Qnnvtd3pump/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/BE5XdbXMaQyQU4Pumj5Vp9kQbvEDFnPM4Qnnvtd3pump/info",
+        "fetched_at": "2026-12-06T14:23:07.284Z",
+        "http_status": 200,
+        "response_sha256": "98d5e545c68a056c6ec1168db0d907e39bd9446a4991a403fac5b083affeef06",
+        "id": "r4"
+      },
+      {
+        "endpoint": "/onchain/networks/solana/tokens/G153jifsdfgWhYeZkEaeSssLQKUE3TqaboaWLxwNpump/info",
+        "params": {},
+        "mode": "keyed",
+        "request_path": "/api/v3/onchain/networks/solana/tokens/G153jifsdfgWhYeZkEaeSssLQKUE3TqaboaWLxwNpump/info",
+        "fetched_at": "2026-12-06T14:23:07.485Z",
+        "http_status": 200,
+        "response_sha256": "eae5178a1c81972fb610c3f23b6de483c663a9e2a59fea5e96c53313eaedc00a",
+        "id": "r5"
+      }
+    ],
+    "receipt_root": "8462645e7b0e7a949e5ac31c893034bb605e32d5c04b2dd8e9ca61dd6640dc7e",
+    "anchor": {
+      "root": "8462645e7b0e7a949e5ac31c893034bb605e32d5c04b2dd8e9ca61dd6640dc7e",
+      "memo": "{\"app\":\"receipts\",\"v\":1,\"run\":\"scout-mxbxlioc-80fa20\",\"root\":\"8462645e7b0e7a949e5ac31c893034bb605e32d5c04b2dd8e9ca61dd6640dc7e\",\"n\":5}",
+      "signature": "2r6grDqY27WYoRLodcMsmJwpd331aE3s9aVr5nzyyuHN7FCPC4KFRxYnjwv2J7xsz2J2hoLeriUfgGVtoQfDMzRz",
+      "explorer": "https://explorer.solana.com/tx/2r6grDqY27WYoRLodcMsmJwpd331aE3s9aVr5nzyyuHN7FCPC4KFRxYnjwv2J7xsz2J2hoLeriUfgGVtoQfDMzRz?cluster=devnet",
+      "cluster": "devnet",
+      "program": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    },
+    "replay_note": "Recorded live run from 2026-12-06. Derived figures only - raw CoinGecko API payloads are never stored or redistributed (CoinGecko API terms, section 6). The on-chain anchor referenced here is a real Solana devnet transaction."
+  }
+]
