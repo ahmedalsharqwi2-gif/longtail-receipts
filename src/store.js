@@ -16,9 +16,22 @@ try {
 
 const memory = new Map();
 
-export function persistent() { return Boolean(fsImpl); }
+// Workers KV binding (hosted persistence across isolates). Wired by the
+// Worker entry via bindStore(env); absent locally.
+let kv = null;
+export function bindStore(env) {
+  if (env && env.RUNS) kv = env.RUNS;
+}
+
+export function persistent() { return Boolean(fsImpl) || Boolean(kv); }
 
 export async function saveRun(run) {
+  if (kv) {
+    try {
+      await kv.put(run.id, JSON.stringify(run));
+      return run;
+    } catch { /* fall through */ }
+  }
   if (fsImpl) {
     try {
       await fsImpl.fs.writeFile(`${fsImpl.dir}/${run.id}.json`, JSON.stringify(run, null, 2));
@@ -30,6 +43,12 @@ export async function saveRun(run) {
 }
 
 export async function getRun(id) {
+  if (kv) {
+    try {
+      const run = await kv.get(id, 'json');
+      if (run) return run;
+    } catch { /* fall through */ }
+  }
   if (fsImpl) {
     try {
       return JSON.parse(await fsImpl.fs.readFile(`${fsImpl.dir}/${id}.json`, 'utf8'));
@@ -39,6 +58,16 @@ export async function getRun(id) {
 }
 
 export async function listRuns() {
+  if (kv) {
+    try {
+      const keys = await kv.list({ limit: 50 });
+      const runs = [];
+      for (const k of keys.keys.reverse()) {
+        try { const r = await kv.get(k.name, 'json'); if (r) runs.push(r); } catch {}
+      }
+      if (runs.length) return runs.sort((a, b) => (a.started_at < b.started_at ? 1 : -1)).slice(0, 50);
+    } catch { /* fall through */ }
+  }
   try {
   if (fsImpl) {
     const files = (await fsImpl.fs.readdir(fsImpl.dir)).filter(f => f.endsWith('.json')).sort().reverse();
