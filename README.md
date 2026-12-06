@@ -1,7 +1,7 @@
 # Receipts — every number carries its receipt
 
 **Live demo:** https://longtail-receipts.alsharqwi4.workers.dev
-**Demo video:** see `assets/` (3-minute walkthrough, recorded from real runs)
+**Demo video:** [`assets/demo-video.mp4`](assets/demo-video.mp4) (80-second walkthrough recorded from real runs: live check, on-chain anchor, verification, tamper detection, scout)
 **Track:** Long Tail AI Agents with CoinGecko Data (CoinGecko API x Solana)
 
 Receipts is an AI agent that checks Solana tokens and new pools — and proves its work.
@@ -23,8 +23,10 @@ Two agent skills:
 
 **Verify any run** — every run can be re-checked: (1) the Merkle root is recomputed from the
 stored receipts, (2) the root is matched against the on-chain Solana memo, (3) key figures
-are re-fetched from CoinGecko historical endpoints (hourly OHLCV) and compared with what the
-agent claimed.
+are re-fetched from CoinGecko historical endpoints and compared with what the agent claimed.
+Check 3 is deliberately historical, not a live snapshot: the reported price must fall inside
+the CoinGecko hourly OHLCV candle for the hour the run happened, so a tampered or fabricated
+figure fails even days later.
 
 ![Analyze run with on-chain anchor](assets/analyze-anchored.png)
 ![Verification: all checks OK](assets/verification-ok.png)
@@ -62,7 +64,7 @@ zero cost. The same code path works on mainnet by changing `SOLANA_RPC`.
 ## Run it locally (from zero)
 
 Requirements: Node 22+, a free CoinGecko API key (the hackathon Builder key or any
-CoinGecko API plan), and 2 minutes.
+CoinGecko API plan), and about 10 minutes (key, keypair, free devnet SOL).
 
 ```bash
 git clone https://github.com/ahmedalsharqwi2-gif/longtail-receipts.git
@@ -76,7 +78,7 @@ Fill `.env`:
 1. `COINGECKO_API_KEY` - your CoinGecko API key (Demo plan keys use
    `COINGECKO_API_BASE=https://api.coingecko.com/api/v3`; the Builder/Analyst key uses
    `https://pro-api.coingecko.com/api/v3`).
-2. `SOLANA_SECRET_KEY` - run `npm run setup:devnet` to generate a devnet keypair; it writes
+2. `SOLANA_SECRET_KEY` - leave the `[0,0,0]` placeholder and run `npm run setup:devnet`; it writes
    the array into your `.env` and prints the public key. Fund it with free devnet SOL from
    any Solana faucet (e.g. https://faucet.solana.com).
 3. `SOLANA_RPC` - default `https://api.devnet.solana.com` works locally. For a hosted
@@ -108,7 +110,7 @@ curl https://longtail-receipts.alsharqwi4.workers.dev/api/verify/<run-id>
 or open `https://longtail-receipts.alsharqwi4.workers.dev/#run/<run-id>` and press
 "Verify this run".
 
-**No API key?** Browse the bundled replays of real runs:
+**No API key?** Nothing to configure: the bundled replays of real runs work out of the box.
 `GET /api/replay` lists them, `GET /api/replay/<id>` returns one. Figures are derived values
 with their source endpoint, fetch time and receipt hash beside each claim - raw API payloads
 are never stored (CoinGecko API terms, section 6).

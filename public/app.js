@@ -156,4 +156,18 @@ window.addEventListener('hashchange', openFromHash);
 
 refreshHealth();
 openFromHash();
+
+// "See a verified run" opens the latest anchored report so judges can click through
+// a proven run without pasting an address.
+(async () => {
+  try {
+    const runs = await api('/api/runs');
+    const sample = runs.find(r => r.kind === 'analyze' && r.anchored) || runs[0];
+    const link = document.getElementById('sampleRunLink');
+    if (sample && link) {
+      link.href = '#run/' + sample.id;
+      link.addEventListener('click', (e) => { e.preventDefault(); location.hash = 'run/' + sample.id; openRun(sample.id); });
+    } else if (link) { link.style.display = 'none'; }
+  } catch { const link = document.getElementById('sampleRunLink'); if (link) link.style.display = 'none'; }
+})();
 refreshRuns();
