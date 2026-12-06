@@ -136,11 +136,24 @@ document.addEventListener('click', async (e) => {
   }
   const oid = e.target.dataset?.open;
   if (oid) {
-    const run = await api('/api/runs/' + oid);
-    $('#result').innerHTML = run.kind === 'analyze' ? renderAnalyze(run) : renderScout(run);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    location.hash = 'run/' + oid;
+    await openRun(oid);
   }
 });
 
+async function openRun(oid) {
+  const run = await api('/api/runs/' + oid);
+  $('#result').innerHTML = run.kind === 'analyze' ? renderAnalyze(run) : renderScout(run);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Deep link: /#run/<id> opens a stored run - judges can share or revisit a report.
+async function openFromHash() {
+  const m = location.hash.match(/^#run\/([\w-]+)$/);
+  if (m) { try { await openRun(m[1]); } catch { /* run may not exist */ } }
+}
+window.addEventListener('hashchange', openFromHash);
+
 refreshHealth();
+openFromHash();
 refreshRuns();

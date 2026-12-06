@@ -59,35 +59,74 @@ For every run the agent:
 Devnet SOL is free and worthless; anchoring on devnet keeps the whole demo reproducible at
 zero cost. The same code path works on mainnet by changing `SOLANA_RPC`.
 
-## Run it locally
+## Run it locally (from zero)
 
-Requirements: Node 22+, a CoinGecko API key, a Solana devnet keypair.
+Requirements: Node 22+, a free CoinGecko API key (the hackathon Builder key or any
+CoinGecko API plan), and 2 minutes.
 
 ```bash
 git clone https://github.com/ahmedalsharqwi2-gif/longtail-receipts.git
 cd longtail-receipts
 npm install
-cp .env.example .env        # fill in COINGECKO_API_KEY; SOLANA_SECRET_KEY via setup below
-npm run setup:devnet        # generates a devnet keypair, prints the pubkey to fund
-npm start                   # serves the UI + API on http://localhost:8787
+cp .env.example .env
+```
+
+Fill `.env`:
+
+1. `COINGECKO_API_KEY` - your CoinGecko API key (Demo plan keys use
+   `COINGECKO_API_BASE=https://api.coingecko.com/api/v3`; the Builder/Analyst key uses
+   `https://pro-api.coingecko.com/api/v3`).
+2. `SOLANA_SECRET_KEY` - run `npm run setup:devnet` to generate a devnet keypair; it writes
+   the array into your `.env` and prints the public key. Fund it with free devnet SOL from
+   any Solana faucet (e.g. https://faucet.solana.com).
+3. `SOLANA_RPC` - default `https://api.devnet.solana.com` works locally. For a hosted
+   deployment, public RPCs throttle datacenter IPs, so use a free keyed endpoint
+   (e.g. Helius free tier: create a project at https://dashboard.helius.dev and use its
+   devnet RPC URL).
+
+Then:
+
+```bash
+npm start        # UI + API on http://localhost:8787
 ```
 
 CLI:
 
 ```bash
-npm run analyze -- <token-mint-address>   # full check with receipts + on-chain anchor
-npm run scout -- 5                        # screen the 5 newest pools
-npm run verify -- <run-id>                # Merkle + on-chain + historical re-check
+npm run analyze -- DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263   # BONK: full check, receipts + anchor
+npm run scout -- 5                                                # screen the 5 newest pools
+npm run verify -- <run-id>                                        # Merkle + on-chain + historical re-check
 ```
 
-No key? The hosted demo and the bundled replay fixtures (`fixtures/replay-runs.json`,
-recorded from real runs, derived figures only) show the same output shape.
+**Verify a run without any session:** every run id is a durable report. Anyone can re-check
+it against the live deployment:
 
-## Hosted deployment (Cloudflare Workers)
+```bash
+curl https://longtail-receipts.alsharqwi4.workers.dev/api/verify/<run-id>
+```
 
-The demo runs as a Cloudflare Worker: static UI from the assets binding, API routes in
-`src/worker.js`/`src/routes.js`, runs persisted in Workers KV, secrets via
-`wrangler secret put` (`COINGECKO_API_KEY`, `SOLANA_SECRET_KEY`, `SOLANA_RPC`).
+or open `https://longtail-receipts.alsharqwi4.workers.dev/#run/<run-id>` and press
+"Verify this run".
+
+**No API key?** Browse the bundled replays of real runs:
+`GET /api/replay` lists them, `GET /api/replay/<id>` returns one. Figures are derived values
+with their source endpoint, fetch time and receipt hash beside each claim - raw API payloads
+are never stored (CoinGecko API terms, section 6).
+
+## Hosted deployment (Cloudflare Workers, free tier)
+
+```bash
+npx wrangler login                                  # or export CLOUDFLARE_API_TOKEN
+npx wrangler kv namespace create RUNS               # paste the id into wrangler.toml
+npx wrangler secret put COINGECKO_API_KEY
+npx wrangler secret put SOLANA_SECRET_KEY
+npx wrangler secret put SOLANA_RPC                  # e.g. your Helius devnet URL
+npx wrangler deploy
+```
+
+Static UI is served from the assets binding, API routes live in
+`src/worker.js`/`src/routes.js`, and runs persist in Workers KV so report links and
+verification keep working across sessions.
 
 ## Repo map
 

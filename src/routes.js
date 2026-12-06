@@ -62,7 +62,7 @@ export async function handleApi(request) {
   }
 
   const verifyMatch = path.match(/^\/api\/verify\/([\w-]+)$/);
-  if (verifyMatch && request.method === 'POST') {
+  if (verifyMatch && (request.method === 'POST' || request.method === 'GET')) {
     try {
       return json(await verifyRun(verifyMatch[1]));
     } catch (e) { return json({ error: e.message }, e.message.includes('not found') ? 404 : 502); }

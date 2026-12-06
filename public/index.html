@@ -32,8 +32,8 @@
       <h2>Scout new pools</h2>
       <p class="hint">Screens the newest Solana pools against fixed rules: liquidity, token authorities, holder concentration.</p>
       <div class="row">
-        <label>Rules: liquidity &ge; $<input id="minLiq" type="number" value="5000" min="0" step="500">
-        top&nbsp;10 &le; <input id="maxTop" type="number" value="40" min="1" max="100" step="5">%</label>
+        <label>Rules: liquidity at least $<input id="minLiq" type="number" value="5000" min="0" step="500" aria-label="minimum liquidity in USD">
+        &middot; top 10 holders at most <input id="maxTop" type="number" value="40" min="1" max="100" step="5" aria-label="maximum top 10 holder percent">%</label>
         <button id="scoutBtn">Run scout</button>
       </div>
     </div>
