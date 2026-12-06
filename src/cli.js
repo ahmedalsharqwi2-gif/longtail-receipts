@@ -2,6 +2,8 @@
 import { analyzeToken, scoutNewPools, verifyRun } from './agent.js';
 import { listRuns } from './store.js';
 
+try { process.loadEnvFile(); } catch { /* no .env: keyless/replay mode */ }
+
 const [, , cmd, ...args] = process.argv;
 
 function printRun(run) {

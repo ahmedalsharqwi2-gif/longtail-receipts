@@ -55,7 +55,7 @@ export async function cgGet(path, params = {}, { allowKeyless = true } = {}) {
       if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
     }
   } else {
-    if (!allowKeyless) throw new Error('COINGECKO_API_KEY missing and keyless fallback disabled');
+    if (!allowKeyless) throw new Error('This endpoint needs a CoinGecko API key: set COINGECKO_API_KEY in .env (see .env.example). The bundled replay fixtures and the scout work without one.');
     url = keylessUrl(path, params);
     if (!url) throw new Error(`No keyless equivalent for ${path} - set COINGECKO_API_KEY (see .env.example)`);
   }

@@ -1,7 +1,7 @@
 # Receipts — every number carries its receipt
 
 **Live demo:** https://longtail-receipts.alsharqwi4.workers.dev
-**Demo video:** [watch on the live site](https://longtail-receipts.alsharqwi4.workers.dev/demo-video.mp4) or [`assets/demo-video.mp4`](assets/demo-video.mp4) (77-second walkthrough recorded from real runs: live check, on-chain anchor, verification, tamper detection, scout)
+**Demo video:** [watch on the live site](https://longtail-receipts.alsharqwi4.workers.dev/demo-video.mp4) or [`assets/demo-video.mp4`](assets/demo-video.mp4) (74-second walkthrough recorded from real runs: live check, on-chain anchor, verification, tamper detection, scout)
 **Track:** Long Tail AI Agents with CoinGecko Data (CoinGecko API x Solana)
 
 Receipts is a verification agent that checks Solana tokens and new pools — and proves its work.
@@ -100,13 +100,13 @@ For every run the agent:
 3. Links the transaction on Solana Explorer. Verification re-reads the memo from the chain
    and compares it to the recomputed root.
 
-**Why devnet, honestly:** anchoring on mainnet costs real SOL in transaction fees on every
-run, and this project is built to stay entirely on free tiers, so there is no free mainnet
-route. Devnet SOL is free and worthless, which keeps the whole demo reproducible at zero
-cost while every anchor stays a real, finalized Solana transaction that anyone can open on
-the public explorer and verify against the recomputed Merkle root. The code path is
-identical on mainnet: set `SOLANA_RPC` (and a funded mainnet key) and the same agent
-anchors on mainnet-beta with no other changes.
+**Why devnet, honestly:** mainnet anchoring works with the exact same code - a memo
+transaction costs only a few cents' worth of SOL per run - but it is still real money, so
+it is a choice, not a default. This demo stays on devnet so anyone can reproduce every run
+at zero cost: devnet SOL is free and worthless, while every anchor remains a real,
+finalized Solana transaction that anyone can open on the public explorer and verify
+against the recomputed Merkle root. To anchor on mainnet-beta instead, set `SOLANA_RPC`
+(and a funded mainnet key) - no other changes.
 
 ## Run it locally (from zero)
 

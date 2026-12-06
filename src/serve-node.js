@@ -1,8 +1,12 @@
 // Local server: same routes as the hosted Worker plus static files from public/.
+// Loads .env from the repo root (Node 20.12+); missing file is fine - the agent
+// then runs keyless where possible and replay fixtures always work.
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { handleApi } from './routes.js';
+
+try { process.loadEnvFile(); } catch { /* no .env: keyless/replay mode */ }
 
 const PORT = Number(process.env.PORT || 8787);
 const PUB = path.resolve(process.cwd(), 'public');

@@ -48,7 +48,13 @@ async function rpc(method, params) {
   throw new Error(`Solana RPC ${method}: all endpoints failed, last: ${lastErr?.message}`);
 }
 
-export function hasSigner() { return Boolean(process.env.SOLANA_SECRET_KEY); }
+export function hasSigner() {
+  const raw = process.env.SOLANA_SECRET_KEY;
+  if (!raw) return false;
+  // Treat the .env.example placeholder (or any non-64-byte array) as "no signer"
+  // so a fresh clone anchors nothing instead of failing with a crypto error.
+  try { const a = JSON.parse(raw); return Array.isArray(a) && a.length === 64; } catch { return false; }
+}
 
 export async function loadSigner() {
   const raw = process.env.SOLANA_SECRET_KEY;
