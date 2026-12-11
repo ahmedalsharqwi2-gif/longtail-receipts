@@ -84,7 +84,7 @@ function renderChecks(id, out) {
   const el = document.getElementById('checks-' + id);
   if (!el) return;
   el.innerHTML = '<h3>Verification</h3>' + out.checks.map(c => `
-    <div class="check"><span class="st ${c.ok === null ? 'skip' : c.ok ? 'ok' : 'fail'}">${c.ok === null ? 'SKIP' : c.ok ? 'OK' : 'FAIL'}</span>
+    <div class="check"><span class="st ${c.ok === null ? 'skip' : c.ok ? 'ok' : 'fail'}">${c.ok === null ? (c.status === 'not_applicable' ? 'N/A' : 'SKIP') : c.ok ? 'OK' : 'FAIL'}</span>
     <span>${esc(c.name)}<br><span class="detail">${esc(c.detail)}</span>
     ${c.explorer ? `<br><a href="${esc(c.explorer)}" target="_blank" rel="noopener">explorer</a>` : ''}</span></div>`).join('');
 }
