@@ -257,31 +257,140 @@ export async function verifyRun(id) {
 }
 
 // --- Historical re-check helpers -------------------------------------------
-// The re-check compares a stored price with the hourly candle of the deepest
-// pool that covers the run's fetch time. Some pools do not return a candle for
-// that exact hour (thin pools, gaps, or a candle that has not closed yet), and
-// an "inconclusive" verdict in front of a reader is worse than an honest
-// "not applicable". So: covering candle first, then the nearest candle within a
-// stated tolerance, then an explicit not-applicable sentence.
-export const CANDLE_TOLERANCE_SECONDS = 3 * 3600;
+// The re-check compares a stored price with an hourly candle of the deepest
+// pool. Rules, so the verdict is defensible in front of a skeptical reader:
+//   * the candle whose hour contains the fetch time is the primary comparator;
+//   * a fallback candle must have CLOSED before the fetch time (start + 1 h <=
+//     fetch time). A candle that starts after the fetch time, or that is still
+//     forming, is never used as a fallback;
+//   * the fallback must be within CANDLE_TOLERANCE_SECONDS of the fetch time,
+//     and ties are broken deterministically (closer first, then the earlier
+//     candle), so the same data always yields the same verdict;
+//   * an API failure is its own state ("check failed"), never "not applicable".
+export const CANDLE_SECONDS = 3600;
+export const CANDLE_TOLERANCE_SECONDS = 3 * CANDLE_SECONDS;
+export const PRICE_BAND = 0.02;
+export const CANDLE_CHECK_NAME = 'historical re-check (hourly OHLCV of deepest pool)';
 
-export function nearestCandle(candles, atSeconds) {
-  let best = null;
-  for (const cd of Array.isArray(candles) ? candles : []) {
-    if (!Array.isArray(cd) || typeof cd[0] !== 'number') continue;
-    const start = cd[0];
-    const end = start + 3600;
-    const distance = atSeconds >= start && atSeconds < end ? 0 : atSeconds < start ? start - atSeconds : atSeconds - end;
-    if (!best || distance < best.distance) best = { candle: cd, distance, covering: distance === 0 };
-    if (distance === 0) break;
-  }
-  return best;
+function plural(value, unit) {
+  return `${value} ${unit}${value === 1 ? '' : 's'}`;
 }
 
 export function formatGap(seconds) {
-  if (seconds < 60) return `${Math.round(seconds)} seconds`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} minutes`;
-  return `${(seconds / 3600).toFixed(1)} hours`;
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
+  if (s < 60) return plural(s, 'second');
+  if (s < CANDLE_SECONDS) return plural(Math.round(s / 60), 'minute');
+  const hours = Math.round((s / CANDLE_SECONDS) * 10) / 10;
+  return plural(hours, 'hour');
+}
+
+// Deterministic ordering for two candles that start in the same hour: compare
+// the numeric fields element by element, so the pick never depends on the order
+// the API happened to return.
+function candleLess(a, b) {
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i += 1) {
+    const x = Number(a[i]);
+    const y = Number(b[i]);
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      if (x !== y) return x < y;
+    } else {
+      const sx = String(a[i] ?? '');
+      const sy = String(b[i] ?? '');
+      if (sx !== sy) return sx < sy;
+    }
+  }
+  return false;
+}
+
+// Returns { candle, distance, covering } or null.
+// distance is measured from the fetch time to the closed candle's end.
+export function nearestCandle(candles, atSeconds) {
+  const list = Array.isArray(candles) ? candles : [];
+  let covering = null;
+  let fallback = null;
+  for (const cd of list) {
+    if (!Array.isArray(cd) || typeof cd[0] !== 'number' || !Number.isFinite(cd[0])) continue;
+    const start = cd[0];
+    const end = start + CANDLE_SECONDS;
+    if (atSeconds >= start && atSeconds < end) {
+      // The candle for the fetch hour. If duplicates exist, the latest start wins.
+      const sameStart = covering && start === covering.candle[0];
+      if (!covering || start > covering.candle[0] || (sameStart && candleLess(cd, covering.candle))) {
+        covering = { candle: cd, distance: 0, covering: true };
+      }
+      continue;
+    }
+    // Fallback: only a candle that had already closed at the fetch time.
+    if (end > atSeconds) continue;
+    const distance = atSeconds - end;
+    const better = !fallback
+      || distance < fallback.distance
+      || (distance === fallback.distance && (start < fallback.candle[0]
+        || (start === fallback.candle[0] && candleLess(cd, fallback.candle))));
+    if (better) fallback = { candle: cd, distance, covering: false };
+  }
+  return covering || fallback;
+}
+
+// Pure classifier: given the candle list (or an error), the fetch time and the
+// stored price, return the check object the page renders. Five states:
+//   match            stored price inside the candle's [low, high]
+//   within_tolerance outside that range but inside the +/-2% band
+//   mismatch         outside the band
+//   not_applicable   no usable candle (nothing to compare against)
+//   check_failed     the lookup itself failed
+export function candleCheck({ candles, fetchSeconds, price, label = 'stored price', error = null } = {}) {
+  if (error) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: null, status: 'check_failed',
+      detail: `Check failed: the candle lookup returned an error (${error}). The stored price was not compared with a candle, so this is neither a pass nor "not applicable"; the other two checks still apply.`,
+    };
+  }
+  const list = Array.isArray(candles) ? candles : [];
+  if (list.length === 0) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: null, status: 'not_applicable',
+      detail: 'Not applicable: the pool returned no hourly candles, so the stored price cannot be checked against a candle. The other two checks still apply.',
+    };
+  }
+  const pick = nearestCandle(list, fetchSeconds);
+  if (!pick) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: null, status: 'not_applicable',
+      detail: 'Not applicable: the pool has no hourly candle at or before the run (every returned candle starts after the fetch time), so the stored price cannot be checked against a candle. The other two checks still apply.',
+    };
+  }
+  if (!pick.covering && pick.distance > CANDLE_TOLERANCE_SECONDS) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: null, status: 'not_applicable',
+      detail: `Not applicable: no hourly candle closed within ${formatGap(CANDLE_TOLERANCE_SECONDS)} before the run (the nearest closed candle ended ${formatGap(pick.distance)} before it), so the stored price cannot be checked against a candle. The other two checks still apply.`,
+    };
+  }
+  const high = pick.candle[2];
+  const low = pick.candle[3];
+  const when = new Date(pick.candle[0] * 1000).toISOString();
+  const which = pick.covering
+    ? `candle for the hour starting ${when}`
+    : `last closed candle, hour starting ${when}, closed ${formatGap(pick.distance)} before the fetch time (tolerance ${formatGap(CANDLE_TOLERANCE_SECONDS)})`;
+  const p = num(price);
+  const base = `stored ${label} ${p} vs candle [low ${low}, high ${high}] (+/-${Math.round(PRICE_BAND * 100)}% band), ${which}`;
+  if (p === null) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: null, status: 'not_applicable',
+      detail: `Not applicable: the stored price is not a number, so there is nothing to compare with the candle. ${base}.`,
+    };
+  }
+  if (p >= low && p <= high) {
+    return { name: CANDLE_CHECK_NAME, ok: true, status: 'match', detail: `${base}. Inside the candle range.` };
+  }
+  if (p >= low * (1 - PRICE_BAND) && p <= high * (1 + PRICE_BAND)) {
+    return {
+      name: CANDLE_CHECK_NAME, ok: true, status: 'within_tolerance',
+      detail: `${base}. Within tolerance: outside the candle range but inside the +/-${Math.round(PRICE_BAND * 100)}% band.`,
+    };
+  }
+  return { name: CANDLE_CHECK_NAME, ok: false, status: 'mismatch', detail: `${base}. Outside the +/-${Math.round(PRICE_BAND * 100)}% band.` };
 }
 
 export async function verifyRunData(run) {
@@ -329,46 +438,22 @@ export async function verifyRunData(run) {
     const priceFig = run.figures.find(f => f.label === 'Deepest pool price') || run.figures.find(f => f.label === 'Price');
     const priceReceipt = (run.receipts || []).find(r => r.id === priceFig?.receipt_id);
     if (priceFig && priceReceipt) {
+      const fetchSeconds = Math.floor(new Date(priceReceipt.fetched_at).getTime() / 1000);
+      let candles = [];
+      let lookupError = null;
       try {
         const { data } = await cgGet(`/onchain/networks/${NETWORK}/pools/${run.top_pool.address}/ohlcv/hour`, { aggregate: 1, limit: 100, currency: 'usd' });
-        const candles = data?.data?.attributes?.ohlcv_list || [];
-        const t = Math.floor(new Date(priceReceipt.fetched_at).getTime() / 1000);
-        const pick = nearestCandle(candles, t);
-        const name = 'historical re-check (hourly OHLCV of deepest pool)';
-        if (!pick) {
-          out.checks.push({
-            name, ok: null, status: 'not_applicable',
-            detail: 'Not applicable: the pool returned no hourly candles, so the stored price cannot be checked against a candle. The other two checks still apply.',
-          });
-        } else if (pick.distance > CANDLE_TOLERANCE_SECONDS) {
-          out.checks.push({
-            name, ok: null, status: 'not_applicable',
-            detail: `Not applicable: this pool has no hourly candle within ${CANDLE_TOLERANCE_SECONDS / 3600} hours of the run (nearest is ${formatGap(pick.distance)} away), so the stored price cannot be checked against a candle. The other two checks still apply.`,
-          });
-        } else {
-          const [, open, high, low, close] = pick.candle;
-          const p = num(priceFig.value);
-          // 2% band: the stored price (pool spot or aggregated token price) and
-          // the pool candle come from different aggregation paths, so exact
-          // bounds would false-fail honest runs. A tampered figure (the demo
-          // changes it 10x) lands far outside the band.
-          const band = 0.02;
-          const inside = p !== null && p >= low * (1 - band) && p <= high * (1 + band);
-          const when = new Date(pick.candle[0] * 1000).toISOString();
-          const which = pick.covering
-            ? `hour starting ${when}`
-            : `nearest candle, hour starting ${when}, ${formatGap(pick.distance)} from the fetch time (tolerance ${CANDLE_TOLERANCE_SECONDS / 3600} h)`;
-          out.checks.push({
-            name, ok: inside, status: inside ? 'pass' : 'fail',
-            detail: `stored ${priceFig.label.toLowerCase()} ${p} vs candle [low ${low}, high ${high}] (+/-2% band), ${which}`,
-          });
-        }
+        candles = data?.data?.attributes?.ohlcv_list || [];
       } catch (e) {
-        out.checks.push({
-          name: 'historical re-check (hourly OHLCV of deepest pool)', ok: null, status: 'not_applicable',
-          detail: `Not applicable: the candle lookup failed (${e.message}), so the stored price cannot be checked against a candle. The other two checks still apply.`,
-        });
+        lookupError = e.message;
       }
+      out.checks.push(candleCheck({
+        candles,
+        fetchSeconds,
+        price: priceFig.value,
+        label: priceFig.label.toLowerCase(),
+        error: lookupError,
+      }));
     }
   }
 

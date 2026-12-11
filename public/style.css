@@ -47,8 +47,10 @@ td.num { font-family: ui-monospace, monospace; }
 .receipt b { color: var(--text); }
 .checks { margin-top: 12px; }
 .check { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; align-items: baseline; }
-.check .st { flex: 0 0 52px; font-weight: 700; }
+.check .st { flex: 0 0 96px; font-weight: 700; line-height: 1.2; }
 .check .st.ok { color: var(--green); } .check .st.fail { color: var(--red); } .check .st.skip { color: var(--amber); }
+.check .st.tol { color: var(--amber); font-style: italic; }
+.check .st.warn { color: var(--red); text-decoration: underline dotted; }
 .check .detail { color: var(--dim); font-size: 12px; word-break: break-all; }
 .history { margin-top: 28px; }
 .history h2 { font-size: 16px; margin-bottom: 10px; }

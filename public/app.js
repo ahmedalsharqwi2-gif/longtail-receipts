@@ -83,10 +83,37 @@ function renderScout(run) {
 function renderChecks(id, out) {
   const el = document.getElementById('checks-' + id);
   if (!el) return;
-  el.innerHTML = '<h3>Verification</h3>' + out.checks.map(c => `
-    <div class="check"><span class="st ${c.ok === null ? 'skip' : c.ok ? 'ok' : 'fail'}">${c.ok === null ? (c.status === 'not_applicable' ? 'N/A' : 'SKIP') : c.ok ? 'OK' : 'FAIL'}</span>
+  el.innerHTML = '<h3>Verification</h3>' + out.checks.map(c => {
+    const state = checkState(c);
+    return `
+    <div class="check"><span class="st ${STATE_CLASS[state]}">${STATE_LABEL[state]}</span>
     <span>${esc(c.name)}<br><span class="detail">${esc(c.detail)}</span>
-    ${c.explorer ? `<br><a href="${esc(c.explorer)}" target="_blank" rel="noopener">explorer</a>` : ''}</span></div>`).join('');
+    ${c.explorer ? `<br><a href="${esc(c.explorer)}" target="_blank" rel="noopener">explorer</a>` : ''}</span></div>`;
+  }).join('');
+}
+
+// Five distinct verification states, each with its own label. A failed lookup is
+// not the same thing as "there is nothing to check", so they never share a badge.
+const STATE_LABEL = {
+  match: 'OK',
+  within_tolerance: 'within tolerance',
+  mismatch: 'FAIL',
+  not_applicable: 'N/A',
+  check_failed: 'CHECK FAILED',
+};
+const STATE_CLASS = {
+  match: 'ok',
+  within_tolerance: 'tol',
+  mismatch: 'fail',
+  not_applicable: 'skip',
+  check_failed: 'warn',
+};
+
+function checkState(c) {
+  if (c && c.status && STATE_LABEL[c.status]) return c.status;
+  // Older stored runs have no status field: derive it from the boolean.
+  if (!c || c.ok === null || c.ok === undefined) return 'not_applicable';
+  return c.ok ? 'match' : 'mismatch';
 }
 
 async function refreshHealth() {
