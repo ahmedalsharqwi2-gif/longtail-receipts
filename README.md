@@ -39,7 +39,10 @@ are re-fetched from CoinGecko historical endpoints and compared with what the ag
 Check 3 is deliberately historical, not a live snapshot: the reported pool price must fall
 inside the CoinGecko hourly OHLCV candle of the deepest pool for the hour the run happened
 (with a 2% band for aggregation spread), so a tampered or fabricated figure fails even days
-later.
+later. Check 3 only uses candles that closed before the fetch time: if the run's own hour has
+not closed yet it falls back to the nearest closed candle within three hours, and if there is
+none it reports Not applicable instead of a verdict. It ends in one of five states: match,
+within tolerance, Not applicable, check failed, or mismatch.
 
 ![Analyze run with on-chain anchor](assets/analyze-anchored.png)
 ![Verification: all checks OK](assets/verification-ok.png)
