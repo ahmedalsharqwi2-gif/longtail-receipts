@@ -1,6 +1,6 @@
 // Shared API routes - one implementation for the local Node server and the
 // hosted Cloudflare Worker.
-import { analyzeToken, scoutNewPools, verifyRun } from './agent.js';
+import { analyzeToken, scoutNewPools, verifyRun, LIQUIDITY_FLOOR_USD } from './agent.js';
 import { listRuns, getRun, persistent } from './store.js';
 import { verifyRunData } from './agent.js';
 import { hasKey } from './coingecko.js';
@@ -38,6 +38,7 @@ export async function handleApi(request) {
       ok: true,
       coingecko_key_configured: hasKey(),
       solana_signer_configured: hasSigner(),
+      liquidity_floor_usd: LIQUIDITY_FLOOR_USD,
       persistent_store: persistent(),
       replay_fixtures: replayRuns.length,
     });
@@ -58,7 +59,7 @@ export async function handleApi(request) {
     const body = await readBody(request);
     const limit = Math.min(Math.max(parseInt(body.limit ?? 5, 10) || 5, 1), 10);
     const opts = { limit };
-    if (body.min_liquidity_usd !== undefined) opts.minLiquidityUsd = Number(body.min_liquidity_usd) || 5000;
+    if (body.min_liquidity_usd !== undefined) opts.minLiquidityUsd = Number(body.min_liquidity_usd) || LIQUIDITY_FLOOR_USD;
     if (body.max_top10_pct !== undefined) opts.maxTop10Pct = Number(body.max_top10_pct) || 40;
     try {
       return json(await scoutNewPools(opts));
