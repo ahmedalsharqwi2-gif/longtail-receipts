@@ -79,14 +79,14 @@ Token check (fixed):
 | Freeze authority | LIVE | red |
 | CoinGecko honeypot flag | flagged | red |
 | Top-10 holder concentration | > 40% of supply | warn |
-| Total liquidity across pools | < $10,000 | warn |
+| Total liquidity across pools | < $10,000 (one floor, `LIQUIDITY_FLOOR_USD`) | warn |
 | GT score | < 40 / 100 | warn |
 
 New-pool scout (defaults, adjustable in the UI and API):
 
 | Rule | Default threshold | Level |
 | --- | --- | --- |
-| Pool liquidity | < $5,000 | red |
+| Pool liquidity | < $10,000 (same floor as the token check) | red |
 | Top-10 holder concentration | > 40% of supply | red |
 | Mint or freeze authority | LIVE | red |
 | Liquidity, token info or base token unavailable | n/a | warn |
