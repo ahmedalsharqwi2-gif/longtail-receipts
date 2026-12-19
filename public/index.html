@@ -32,8 +32,9 @@
     <div class="panel">
       <h2>Scout new pools</h2>
       <p class="hint">Screens the newest Solana pools against fixed rules: liquidity, token authorities, holder concentration.</p>
+      <p class="hint">Liquidity uses the same $10,000 floor as Check a token, so a pool listed here is not one the token check would then call thin. The floor is adjustable below; the check-a-token rule is fixed.</p>
       <div class="row">
-        <label>Rules: liquidity at least $<input id="minLiq" type="number" value="5000" min="0" step="500" aria-label="minimum liquidity in USD">
+        <label>Rules: liquidity at least $<input id="minLiq" type="number" value="10000" min="0" step="500" aria-label="minimum liquidity in USD">
         &middot; top 10 holders at most <input id="maxTop" type="number" value="40" min="1" max="100" step="5" aria-label="maximum top 10 holder percent">%</label>
         <button id="scoutBtn">Run scout</button>
       </div>
