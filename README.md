@@ -4,6 +4,12 @@
 **Demo video:** [watch on YouTube (unlisted)](https://youtu.be/DBBxeBPvDqs) or [`assets/demo-video.mp4`](assets/demo-video.mp4) (about 70-second narrated walkthrough (narration is an AI-generated voice) recorded from real runs on Solana devnet: live check, on-chain anchor, verification, tamper detection, scout)
 **Track:** Long Tail AI Agents with CoinGecko Data (CoinGecko API x Solana)
 
+## The problem
+
+An agent that reports a number is asking to be believed. "This token's top-10 holders control 46% of supply" is the kind of claim someone moves money on, and a language model that produced it cannot show where it came from: the API response is gone, the parameters are guessed, and nothing stops the figure from being a plausible invention. Verifying it afterwards means trusting the same agent again.
+
+Receipts removes the trust step. Every figure carries the call it came from, the receipts for a run are Merkle-hashed, and the root is anchored on Solana, so anyone can re-check later that the data behind a verdict existed at that moment and has not been edited since. There is no model in the pipeline: the plan and the rules are fixed code, and the autonomy comes from a cron schedule rather than a guesser.
+
 **What it is, plainly:** a deterministic agent with no language model anywhere in the pipeline. The plan, the rules and the verdict mapping are fixed code, and that is deliberate: a figure is only a receipt if anyone can reproduce it from the raw API response, and a model that can invent a number cannot sit in that chain. Autonomy comes from the schedule, not from a model: a Cloudflare cron trigger scouts with no human in the loop. It anchors on **Solana devnet**, and a receipt stores the derived figure plus the call metadata (endpoint, parameters, timestamp, HTTP status, response SHA-256). Raw payloads are not stored, per CoinGecko API terms section 6.
 
 Receipts is a verification agent that checks Solana tokens and new pools — and proves its work.
