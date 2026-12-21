@@ -1,0 +1,15 @@
+{
+  "scout": {
+    "limit": 5,
+    "min_liquidity_usd": 5000,
+    "max_top10_pct": 40
+  },
+  "analyze": {
+    "warn_liquidity_usd": 10000,
+    "warn_top10_pct": 40,
+    "min_gt_score": 40
+  },
+  "verify": {
+    "price_band": 0.02
+  }
+}
