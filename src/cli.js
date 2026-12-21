@@ -1,6 +1,7 @@
 // CLI: node src/cli.js analyze <token> | scout [limit] | verify <runId> | list
 import { analyzeToken, scoutNewPools, verifyRun } from './agent.js';
 import { listRuns } from './store.js';
+import { RULES } from './rules.js';
 
 try { process.loadEnvFile(); } catch { /* no .env: keyless/replay mode */ }
 
@@ -32,7 +33,12 @@ try {
     if (!args[0]) throw new Error('usage: analyze <solana-token-address>');
     printRun(await analyzeToken(args[0]));
   } else if (cmd === 'scout') {
-    printRun(await scoutNewPools({ limit: args[0] ? Number(args[0]) : 5 }));
+    // Defaults come from config/rules.json (see src/rules.js); an argument still wins.
+    printRun(await scoutNewPools({
+      limit: args[0] ? Number(args[0]) : RULES.scout.limit,
+      minLiquidityUsd: RULES.scout.min_liquidity_usd,
+      maxTop10Pct: RULES.scout.max_top10_pct,
+    }));
   } else if (cmd === 'verify') {
     if (!args[0]) throw new Error('usage: verify <runId>');
     const out = await verifyRun(args[0]);
