@@ -200,10 +200,13 @@ src/serve-node.js local server (npm start)
 src/cli.js        command-line entry (analyze, scout, verify)
 src/store.js      run storage: filesystem locally, Workers KV hosted
 src/util.js       shared helpers
+src/rules.js      reads config/rules.json: the thresholds a run uses, so a rule change is a file change
+config/rules.json the rules themselves (scout defaults, analyze warnings, price band)
 public/           single-page UI
 fixtures/         recorded runs (derived figures only)
 scripts/          devnet keypair setup
-test/             node:test suite (rules, receipts, Merkle, verification)
+test/             node:test suite (rules, receipts, Merkle, verification, the config file)
+AUTHORS.md        who wrote this, what the AI tooling was, and the third-party sources
 .github/workflows/ CI: runs the test suite on every push
 assets/           screenshots + demo video
 ```
