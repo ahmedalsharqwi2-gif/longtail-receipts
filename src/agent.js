@@ -6,12 +6,15 @@ import { cgGet, hasKey } from './coingecko.js';
 import { receiptsRoot, reportDigest } from './receipts.js';
 import { anchorMemo, readMemo, explorerTx, hasSigner } from './solana.js';
 import { saveRun, getRun } from './store.js';
+import { LIQUIDITY_FLOOR_USD } from './liquidity-floor.js';
 
 const NETWORK = 'solana';
-// Analyze warns below this total (all pools, USD). The new-pool scout uses its own
-// per-pool pass/fail gate (default $5,000, editable in the UI); the two numbers are
-// deliberately different and the UI says so.
-export const ANALYZE_WARN_LIQUIDITY_USD = 10000;
+// One liquidity number for the whole product, read from config/rules.json through
+// the generated src/liquidity-floor.js. Check-a-token warns below it and the
+// new-pool scout screens on the same floor, so a pool the scout lists is not a
+// pool the token check would then call thin. The scout's input stays adjustable;
+// this is only its default. Re-exported so callers can import it from the agent.
+export { LIQUIDITY_FLOOR_USD };
 
 function newRunId(kind) {
   return `${kind}-${Date.now().toString(36)}-${[...crypto.getRandomValues(new Uint8Array(3))].map(b=>b.toString(16).padStart(2,'0')).join('')}`;
@@ -108,7 +111,7 @@ export async function analyzeToken(address) {
   if (ta.total_reserve_in_usd !== undefined) run.figures.push(figure('Total liquidity (all pools)', num(ta.total_reserve_in_usd)?.toFixed(0) ?? null, 'USD', ridTok, 'data.attributes.total_reserve_in_usd'));
   if (ta.volume_usd?.h24 !== undefined) run.figures.push(figure('Volume 24h', num(ta.volume_usd.h24)?.toFixed(0) ?? null, 'USD', ridTok, 'data.attributes.volume_usd.h24'));
   const liq = num(ta.total_reserve_in_usd);
-  if (liq !== null && liq < ANALYZE_WARN_LIQUIDITY_USD) run.flags.push({ level: 'warn', text: `Thin liquidity: $${liq.toFixed(0)} across all pools, below this check's $${ANALYZE_WARN_LIQUIDITY_USD.toLocaleString('en-US')} warning line (it is a warning, the run still finishes).`, receipt_id: ridTok });
+  if (liq !== null && liq < LIQUIDITY_FLOOR_USD) run.flags.push({ level: 'warn', text: `Thin liquidity: $${liq.toFixed(0)} across all pools, below this check's $${LIQUIDITY_FLOOR_USD.toLocaleString('en-US')} warning line (it is a warning, the run still finishes).`, receipt_id: ridTok });
 
   // 3. Pools: where the liquidity sits.
   const pools = await c.call(`/onchain/networks/${NETWORK}/tokens/${address}/pools`, {}, { allowKeyless: true });
@@ -167,7 +170,7 @@ export async function analyzeToken(address) {
 }
 
 // ---------- New-pool scout ----------
-export async function scoutNewPools({ limit = 5, minLiquidityUsd = 5000, maxTop10Pct = 40 } = {}) {
+export async function scoutNewPools({ limit = 5, minLiquidityUsd = LIQUIDITY_FLOOR_USD, maxTop10Pct = 40 } = {}) {
   const c = new Collector();
   const run = {
     id: newRunId('scout'),

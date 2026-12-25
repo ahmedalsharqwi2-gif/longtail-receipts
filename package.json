@@ -9,7 +9,8 @@
     "scout": "node src/cli.js scout",
     "verify": "node src/cli.js verify",
     "setup:devnet": "node scripts/setup-devnet.js",
-    "test": "node --test"
+    "test": "node --test",
+    "floor:sync": "node scripts/sync-floor.mjs"
   },
   "license": "MIT",
   "dependencies": {

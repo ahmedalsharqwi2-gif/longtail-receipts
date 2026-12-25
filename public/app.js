@@ -63,7 +63,9 @@ function renderScout(run) {
   // Older stored runs predate the rules field; fall back to the shipped defaults
   // so the thresholds line always shows numbers.
   const rules = (run.input && run.input.rules) || {};
-  const minL = rules.min_liquidity_usd ?? 5000;
+  // Same floor as the server's LIQUIDITY_FLOOR_USD (src/agent.js). Only older stored
+  // runs that predate the rules field fall back to it; newer runs carry their own.
+  const minL = rules.min_liquidity_usd ?? 10000;
   const maxT = rules.max_top10_pct ?? 40;
   return `<div class="card">
     <h3>New-pool scout <span class="badge CAUTION">${s.pools_scanned} scanned</span>
